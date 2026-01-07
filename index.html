@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>DAREDASH - Online Edition</title>
+    
+    <!-- PWA & Home Screen Metadata -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="DAREDASH">
+    <meta name="theme-color" content="#020617">
+    
+    <!-- High-End Neon SVG Icon (Data URI for maximum reliability) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='25' fill='%23020617'/%3E%3Cpath d='M30 30h20c15 0 25 10 25 20s-10 20-25 20H30V30z' fill='none' stroke='%23db2777' stroke-width='8'/%3E%3Ccircle cx='50' cy='50' r='10' fill='%2322d3ee'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='25' fill='%23020617'/%3E%3Cpath d='M30 30h20c15 0 25 10 25 20s-10 20-25 20H30V30z' fill='none' stroke='%23db2777' stroke-width='8'/%3E%3Ccircle cx='50' cy='50' r='10' fill='%2322d3ee'/%3E%3C/svg%3E">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: #020617; /* slate-950 */
+            color: #22d3ee; /* cyan-400 */
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .font-neon {
+            font-family: 'Orbitron', sans-serif;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #db2777; border-radius: 10px; }
+        
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(40px);
+            opacity: 0.15;
+            z-index: 0;
+            animation: float 20s infinite ease-in-out;
+            pointer-events: none;
+        }
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+        }
+
+        .coin-container {
+            perspective: 1000px;
+        }
+        .coin {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .coin-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: 4px solid #db2777;
+            box-shadow: 0 0 30px rgba(219, 39, 119, 0.6);
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+        }
+        .coin-back {
+            transform: rotateY(180deg);
+            border-color: #22d3ee;
+            box-shadow: 0 0 30px rgba(34, 211, 238, 0.6);
+        }
+        .coin.flip-heads { transform: rotateY(1800deg); }
+        .coin.flip-tails { transform: rotateY(1980deg); }
+
+        @keyframes cinematic-pop {
+            0% { transform: scale(1); filter: brightness(1); }
+            30% { transform: scale(0.85); filter: brightness(1.5); }
+            60% { transform: scale(1.15); filter: brightness(2); box-shadow: 0 0 50px #db2777; }
+            100% { transform: scale(1); filter: brightness(1); box-shadow: 0 0 80px #db2777; }
+        }
+        .animate-cinematic-pop {
+            animation: cinematic-pop 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            z-index: 50;
+        }
+
+        @keyframes question-float {
+            0%, 100% { transform: translateY(0) scale(1); opacity: 0.3; }
+            50% { transform: translateY(-10px) scale(1.1); opacity: 0.6; }
+        }
+        .animate-question {
+            animation: question-float 2s infinite ease-in-out;
+        }
+
+        .shimmer {
+            background: linear-gradient(45deg, transparent 25%, rgba(255, 255, 255, 0.1) 50%, transparent 75%);
+            background-size: 250% 250%;
+            animation: shimmer-pulse 3s infinite linear;
+        }
+        @keyframes shimmer-pulse {
+            0% { background-position: -125% -125%; }
+            100% { background-position: 125% 125%; }
+        }
+
+        .lobby-pulse {
+            animation: lobby-pulse-anim 2s infinite ease-in-out;
+        }
+        @keyframes lobby-pulse-anim {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+
+        @keyframes flicker {
+            0%, 18%, 22%, 25%, 53%, 57%, 100% {
+                text-shadow: 0 0 4px #fff, 0 0 11px #fff, 0 0 40px #db2777, 0 0 80px #db2777;
+            }
+            20%, 24%, 55% {       
+                text-shadow: none;
+                opacity: 0.4;
+            }
+        }
+        .animate-flicker {
+            animation: flicker 1.5s infinite alternate;
+        }
+
+        @keyframes scale-up-center {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-scale-up {
+            animation: scale-up-center 0.6s cubic-bezier(0.39, 0.575, 0.565, 1) both;
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react": "https://esm.sh/react@^19.2.3"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="overflow-hidden bg-slate-950">
+    <div class="bubble w-48 h-48 md:w-96 md:h-96 bg-pink-600 top-10 left-10"></div>
+    <div class="bubble w-40 h-40 md:w-80 md:h-80 bg-cyan-600 bottom-10 right-10" style="animation-delay: -5s;"></div>
+    <div id="root" class="relative z-10 h-screen overflow-y-auto"></div>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
